@@ -1,0 +1,26 @@
+{
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 -c \"import json,re,sys; d=json.load(sys.stdin); cmd=d.get('tool_input',{}).get('command',''); env_hit=bool(re.search(r'\\.env\\b(?!\\.)', cmd)); blocked=bool(re.search(r'git\\s+add\\b', cmd)) and env_hit or bool(re.search(r'git\\s+commit\\b', cmd)) and env_hit; (sys.stderr.write('Blocked: this command looks like it stages or commits a .env file (secrets). Unstage it first if unintended.\\n'), sys.exit(2)) if blocked else sys.exit(0)\""
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "Edit|Write",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 -c \"import json,sys,subprocess; d=json.load(sys.stdin); p=d.get('tool_input',{}).get('file_path',''); r=subprocess.run(['python3','-m','py_compile',p], capture_output=True, text=True) if p.endswith('.py') else None; (sys.stderr.write(r.stderr), sys.exit(2)) if r and r.returncode != 0 else sys.exit(0)\""
+          }
+        ]
+      }
+    ]
+  }
+}

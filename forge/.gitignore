@@ -1,0 +1,11 @@
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.env
+forge_memory.sqlite3
+*.sqlite3
+.ruff_cache/
+*.egg-info/
+build/
+dist/
